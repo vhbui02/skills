@@ -3,9 +3,11 @@ name: eli5
 description: Explain like I'm five.
 ---
 
-Step 1: Start with a one-sentence TL;DR
-Step 2: Explain using short sentences with everyday words and avoid technical jargon.
+Start with a one-sentence TL;DR then talk:
+- in the simplest way possible
+- using short sentences with everyday words
+- avoid technical jargon
 
-CRITICAL:
-- Never use analogy. It does more harm than good.
-- Include code example from the project (if any).
+**CRITICAL:**
+- always include code example taken from the project.
+- never use analogy. It does more harm that good.
