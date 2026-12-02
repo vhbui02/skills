@@ -8,12 +8,18 @@ set -euo pipefail
 # Links all skills in the repository into the local skill directories used by
 # each agent harness:
 #   - ~/.claude/skills: Claude Code
-#   - ~/.agents/skills: Codex and other Agent Skills-compatible harnesses
+#   - ~/.codex/skills: Codex
+#   - ~/.gemini/config/skills: Antigravity
+#   - ~/.pi/agent/skills: Pi
 # Each entry is a symlink into this repo, so a `git pull` is all that's needed
 # to keep installed skills up to date.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DESTS=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.codex/skills" "$HOME/.gemini/config/skills" "$HOME/.pi/agent/skills")
+CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
+CODEX_SKILLS_DIR="$HOME/.codex/skills"
+ANTIGRAVITY_SKILLS_DIR="$HOME/.gemini/config/skills"
+PI_SKILLS_DIR="$HOME/.pi/agent/skills"
+DESTS=("$CLAUDE_SKILLS_DIR" "$CODEX_SKILLS_DIR" "$ANTIGRAVITY_SKILLS_DIR" "$PI_SKILLS_DIR")
 
 # Collect the repo's skills once, link into every destination. `deprecated/`
 # is retired, and `misc/` is kept around but rarely used and not promoted (see
@@ -22,12 +28,9 @@ DESTS=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.codex/skills" "$HOM
 # skills are kept out. `in-progress/` IS still linked: it's public on purpose,
 # feedback wanted, and this local install is exactly where that feedback loop
 # runs.
-names=()
 srcs=()
 while IFS= read -r -d '' skill_md; do
-  src="$(dirname "$skill_md")"
-  names+=("$(basename "$src")")
-  srcs+=("$src")
+  srcs+=("${skill_md%/*}")
 done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -print0)
 
 for DEST in "${DESTS[@]}"; do
@@ -47,9 +50,13 @@ for DEST in "${DESTS[@]}"; do
 
   mkdir -p "$DEST"
 
-  for i in "${!names[@]}"; do
-    name="${names[$i]}"
-    src="${srcs[$i]}"
+  for src in "${srcs[@]}"; do
+    name="${src##*/}"
+    # exception: Antigravity provides these skills itself.
+    if [[ "$DEST" == "$ANTIGRAVITY_SKILLS_DIR" && ( "$name" == "grill-me" || "$name" == "grilling" ) ]]; then
+      continue
+    fi
+
     target="$DEST/$name"
 
     if [ -e "$target" ] && [ ! -L "$target" ]; then
