@@ -1,6 +1,6 @@
 ---
 name: ask
-description: Read-only mode. No file changes or write commands.
+description: Read-only mode.
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: proof-read
-description: Proofread posts, articles, or documentation before publication. Checks spelling, grammar, logic, and link validity.
+description: Proofread content prior to publication
 disable-model-invocation: true
 ---
 

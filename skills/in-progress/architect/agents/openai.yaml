@@ -1,0 +1,5 @@
+interface:
+  display_name: "Architect"
+  short_description: "Author or review the design against Software Architecture Decision Rubric"
+policy:
+  allow_implicit_invocation: false

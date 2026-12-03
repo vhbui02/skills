@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grill With Trade-Off"
+  short_description: "Grill a design with trade-off"
+policy:
+  allow_implicit_invocation: false

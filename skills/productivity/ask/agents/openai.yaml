@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ask"
+  short_description: "Read-only mode"
+policy:
+  allow_implicit_invocation: false

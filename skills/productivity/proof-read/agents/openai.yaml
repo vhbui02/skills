@@ -1,0 +1,5 @@
+interface:
+  display_name: "Proof Read"
+  short_description: "Proofread content prior to publication"
+policy:
+  allow_implicit_invocation: false

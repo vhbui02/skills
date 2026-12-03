@@ -10,13 +10,15 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+1. Read the chat, `GLOSSARY.md`, `docs/adr/`, and any plan or notes. Then check the code and config. Sort each part of the feature into three groups: already works, exists but is stubbed, mocked, or misconfigured, and new.
 
-2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
+2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. Prefer one seam; if different parts must run in different test environments (for example, unit tests vs. a live environment), state what runs where.
 
 Check with the user that these seams match their expectations.
 
 3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+
+Before publishing, check that nothing decided in chat is lost. `GLOSSARY.md` only defines terms and ADRs only explain *why*. So every concrete rule, limit, default, and edge case from the chat goes into the spec, unless a repo file already holds it. In that case, link the file.
 
 <spec-template>
 
@@ -51,8 +53,10 @@ A list of implementation decisions that were made. This can include:
 - Schema changes
 - API contracts
 - Specific interactions
+- Concrete rules, limits, defaults, and links to relevant ADRs or repo docs
+- Known gaps in current code or config
 
-Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
+Describe *new* code by behavior and module interface, not file paths for files that don't exist yet. You *can* link existing docs/ADRs and name existing files or configs when pointing out reusable code or unfinished stubs.
 
 Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
@@ -61,8 +65,8 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 A list of testing decisions that were made. Include:
 
 - A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
+- Which modules and test environments will be used (if more than one environment exists, state what runs where)
+- Prior art for the tests (noting any fake or mock helpers that must not be mistaken for real end-to-end tests)
 
 ## Out of Scope
 
