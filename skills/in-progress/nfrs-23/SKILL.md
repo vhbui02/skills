@@ -1,11 +1,12 @@
 ---
 name: nfrs-23
-description: Review against 23 Non-Functional Requirements (NFRs)
+description: Score 23 Non-Functional Requirements (NFRs)
 disable-model-invocation: true
 ---
 
-Review against 23 Non-Functional Requirements (NFRs), score each from the scale of 0 to 10:
+Objective: Score each Non-Functional Requirement from the scale of 0 to 10.
 
+```
 ## 1. Security
 **Description:** Requirements regarding security throughout system usage, from accessing, performing operations, and printing documents to logging out of the system.
 
@@ -226,3 +227,4 @@ Review against 23 Non-Functional Requirements (NFRs), score each from the scale 
 **Examples:**
 - A **HELP** button in the top-right corner of the screen that opens an online documentation page (as in Dynamics 365).
 - Displaying a popup message providing immediate troubleshooting instructions when a user performs an erroneous action.
+```

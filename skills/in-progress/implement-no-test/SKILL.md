@@ -1,5 +1,5 @@
 ---
-name: impl0test
+name: implement-no-test
 description: Implement code step by step without automated tests. The user tests manually.
 disable-model-invocation: true
 ---

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Plain English"
+  short_description: "Explain in Plain English"
+policy:
+  allow_implicit_invocation: false

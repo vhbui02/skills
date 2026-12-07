@@ -1,0 +1,5 @@
+interface:
+  display_name: "Review"
+  short_description: 'Zero-shot "kitchen-sink" prompt for code review'
+policy:
+  allow_implicit_invocation: false
