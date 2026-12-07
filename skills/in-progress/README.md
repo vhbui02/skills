@@ -17,3 +17,7 @@ npx skills@latest add mattpocock/skills --skill=<name>
 - **[software-factory](./software-factory/SKILL.md)**: Shared language for designing a software factory: the tasks it runs and the services it plugs into. Call it alongside a grilling session. User-invoked.
 - **[chief-of-staff](./chief-of-staff/SKILL.md)**: Delegate the work to fresh subagents and remember what it taught you in a dated wiki, so the next session picks up the thread. User-invoked.
 - **[perfect-docs](./perfect-docs/SKILL.md)**: The target state for a library's docs site: quick starts, Learn, Guides and Reference, one home per fact, concepts in learning-graph order, every code example checked against the source, every export covered, rigorous cross-links and redirects.
+- **[nfrs-23](./nfrs-23/SKILL.md)**: Score 23 Non-Functional Requirements.
+- **[implement-no-test](./implement-no-test/SKILL.md)**: Implement code step by step without automated tests. The user tests manually.
+- **[review](./review/SKILL.md)**: Zero-shot "kitchen-sink" prompt for code review.
+- **[plain-english](./plain-english/SKILL.md)**: Same as ELI5, but zero-shot the phrase "plain English".
