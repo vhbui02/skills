@@ -10,22 +10,25 @@ Work the tree in **rounds**. The **frontier** is every decision whose prerequisi
 Format a round like so:
 
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-- **Option A (<name>)**: <description> ? *Trade-offs:* <pros, cons, and downstream costs>
-- **Option B (<name>)**: <description> ? *Trade-offs:* <pros, cons, and downstream costs>
+**Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-➡️ <your recommended answer and why its trade-offs win here>
+- **Option A (<name>) (recommended)**: <description>. *Trade-offs:* <pros, cons, downstream costs>. **Why its trade-offs win here.**
+- **Option B (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
+- **Option C (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
+- ... (more options if any)
+
 ---
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+**Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-- **Option A (<name>)**: <description> ? *Trade-offs:* <pros, cons, and downstream costs>
-- **Option B (<name>)**: <description> ? *Trade-offs:* <pros, cons, and downstream costs>
+- **Option A (<name>) (recommended)**: <description>. *Trade-offs:* <pros, cons and downstream costs>. **Why its trade-offs win here.**
+- **Option B (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
+- **Option C (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
+- ... (more options if any)
 
-➡️ <your recommended answer and why its trade-offs win here>
 ```
 
-Word each question so "yes" accepts your recommended answer.
+Execute `ask_question` tool (Antigravity). Word each question so "yes" accepts your recommended answer.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 

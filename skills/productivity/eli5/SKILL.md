@@ -1,7 +1,7 @@
 ---
 name: eli5
 description: Explain like I'm five.
+disable-model-invocation: true
 ---
 
-Start with a one-sentence TL;DR then explain like I'm five.
-Include code example from the project (if any). Never use analogy.
+ELI5, start TL;DR, no analogy, with example.

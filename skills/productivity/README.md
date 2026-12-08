@@ -13,11 +13,11 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 - **[to-questionnaire](./to-questionnaire/SKILL.md)**: Turn a decision you can't answer alone into a Markdown questionnaire for the one person who can (filled in async, or together over a meeting).
 - **[wait-what](./wait-what/SKILL.md)**: Fire this the moment a message doesn't land. The agent re-pitches it with the context you're missing, in plain English, using your `GLOSSARY.md` vocabulary.
 - **[proof-read](./proof-read/SKILL.md)**: Proofread posts, articles, or documentation before publication. Checks spelling, grammar, logic, and link validity. Cre: Simon Willison.
+- **[eli5](./eli5/SKILL.md)**: Explain like I'm five.
 
 ## Model-invoked
 
 Model- or user-reachable (rich trigger phrasing so the model can reach for them).
 
-- **[eli5](./eli5/SKILL.md)**: Explain like I'm five.
 - **[grilling](./grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved.
 - **[writing-for-agents](./writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
