@@ -12,18 +12,50 @@ Format a round like so:
 ```
 **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-- **Option A (<name>) (recommended)**: <description>. *Trade-offs:* <pros, cons, downstream costs>. **Why its trade-offs win here.**
-- **Option B (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
-- **Option C (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
+- **Option A (<name>) (recommended)**: <description>
+  **Trade-offs:**
+    - Pros
+    - Cons
+    - Downstream costs
+  **Why its trade-offs win here.**
+
+- **Option B (<name>)**: <description>. 
+  **Trade-offs:**
+    - Pros
+    - Cons
+    - Downstream costs
+
+- **Option C (<name>)**: <description>.
+  **Trade-offs:**
+    - Pros
+    - Cons
+    - Downstream costs
+
 - ... (more options if any)
 
 ---
 
 **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-- **Option A (<name>) (recommended)**: <description>. *Trade-offs:* <pros, cons and downstream costs>. **Why its trade-offs win here.**
-- **Option B (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
-- **Option C (<name>)**: <description>. *Trade-offs:* <pros, cons, and downstream costs>
+- **Option A (<name>) (recommended)**: <description>
+  **Trade-offs:**
+    - Pros
+    - Cons
+    - Downstream costs
+  **Why its trade-offs win here.**
+
+- **Option B (<name>)**: <description>. 
+  **Trade-offs:**
+    - Pros
+    - Cons
+    - Downstream costs
+
+- **Option C (<name>)**: <description>.
+  **Trade-offs:**
+    - Pros
+    - Cons
+    - Downstream costs
+
 - ... (more options if any)
 
 ```

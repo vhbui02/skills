@@ -4,4 +4,4 @@ description: Explain like I'm five.
 disable-model-invocation: true
 ---
 
-ELI5, start TL;DR, no analogy, with example.
+Explain like I'm five without analogy, with example.

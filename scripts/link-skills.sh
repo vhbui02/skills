@@ -13,6 +13,9 @@ set -euo pipefail
 #   - ~/.pi/agent/skills: Pi
 # Each entry is a symlink into this repo, so a `git pull` is all that's needed
 # to keep installed skills up to date.
+#
+# Usage:
+#   link-skills.sh [-s|--skills skill1,skill2,...] [-h|--help]
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
@@ -20,6 +23,50 @@ CODEX_SKILLS_DIR="$HOME/.codex/skills"
 ANTIGRAVITY_SKILLS_DIR="$HOME/.gemini/config/skills"
 PI_SKILLS_DIR="$HOME/.pi/agent/skills"
 DESTS=("$CLAUDE_SKILLS_DIR" "$CODEX_SKILLS_DIR" "$ANTIGRAVITY_SKILLS_DIR" "$PI_SKILLS_DIR")
+
+usage() {
+  cat <<'EOF'
+Usage: link-skills.sh [-s|--skills skill1,skill2,...] [-h|--help]
+
+Options:
+  -s, --skills LIST  Comma-separated list of skill names to link (e.g. ask,eli5,research).
+                     If omitted, links all skills outside deprecated/ and misc/.
+  -h, --help         Show this help message and exit.
+EOF
+}
+
+SKILLS_CSV=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -s|--skills)
+      if [ $# -lt 2 ] || [ -z "$2" ]; then
+        echo "error: $1 requires a comma-separated list of skill names." >&2
+        usage >&2
+        exit 1
+      fi
+      SKILLS_CSV="$2"
+      shift 2
+      ;;
+    --skills=*)
+      SKILLS_CSV="${1#*=}"
+      if [ -z "$SKILLS_CSV" ]; then
+        echo "error: --skills requires a comma-separated list of skill names." >&2
+        usage >&2
+        exit 1
+      fi
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "error: unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
 
 # Collect the repo's skills once, link into every destination. `deprecated/`
 # is retired, and `misc/` is kept around but rarely used and not promoted (see
@@ -29,9 +76,39 @@ DESTS=("$CLAUDE_SKILLS_DIR" "$CODEX_SKILLS_DIR" "$ANTIGRAVITY_SKILLS_DIR" "$PI_S
 # feedback wanted, and this local install is exactly where that feedback loop
 # runs.
 srcs=()
-while IFS= read -r -d '' skill_md; do
-  srcs+=("${skill_md%/*}")
-done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -print0)
+if [ -n "$SKILLS_CSV" ]; then
+  declare -A all_skills=()
+  while IFS= read -r -d '' skill_md; do
+    dir="${skill_md%/*}"
+    all_skills["${dir##*/}"]="$dir"
+  done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -print0)
+
+  declare -A seen=()
+  IFS=',' read -r -a requested_skills <<< "$SKILLS_CSV"
+  for raw_name in "${requested_skills[@]}"; do
+    # Trim leading and trailing whitespace.
+    name="${raw_name#"${raw_name%%[![:space:]]*}"}"
+    name="${name%"${name##*[![:space:]]}"}"
+    [ -z "$name" ] && continue
+    [ -n "${seen[$name]+x}" ] && continue
+    seen["$name"]=1
+
+    if [ -n "${all_skills[$name]+x}" ]; then
+      srcs+=("${all_skills[$name]}")
+    else
+      echo "warning: skill '$name' not found in $REPO/skills, skipping" >&2
+    fi
+  done
+
+  if [ "${#srcs[@]}" -eq 0 ]; then
+    echo "error: no matching skills found for: $SKILLS_CSV" >&2
+    exit 1
+  fi
+else
+  while IFS= read -r -d '' skill_md; do
+    srcs+=("${skill_md%/*}")
+  done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -print0)
+fi
 
 for DEST in "${DESTS[@]}"; do
   # If $DEST is a symlink that resolves into this repo, we'd end up writing the
