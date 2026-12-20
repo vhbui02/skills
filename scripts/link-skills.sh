@@ -18,11 +18,12 @@ set -euo pipefail
 #   link-skills.sh [-s|--skills skill1,skill2,...] [-h|--help]
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
-CODEX_SKILLS_DIR="$HOME/.codex/skills"
-ANTIGRAVITY_SKILLS_DIR="$HOME/.gemini/config/skills"
-PI_SKILLS_DIR="$HOME/.pi/agent/skills"
-DESTS=("$CLAUDE_SKILLS_DIR" "$CODEX_SKILLS_DIR" "$ANTIGRAVITY_SKILLS_DIR" "$PI_SKILLS_DIR")
+GLOBAL_SKILL_DIR="$HOME/.agents/skills"
+CLAUDE_SKILL_DIR="$HOME/.claude/skills"
+CODEX_SKILL_DIR="$HOME/.codex/skills"
+ANTIGRAVITY_SKILL_DIR="$HOME/.gemini/config/skills"
+PI_SKILL_DIR="$HOME/.pi/agent/skills"
+DESTS=("$GLOBAL_SKILL_DIR")
 
 usage() {
   cat <<'EOF'
@@ -130,7 +131,7 @@ for DEST in "${DESTS[@]}"; do
   for src in "${srcs[@]}"; do
     name="${src##*/}"
     # exception: Antigravity provides these skills itself.
-    if [[ "$DEST" == "$ANTIGRAVITY_SKILLS_DIR" && ( "$name" == "grill-me" || "$name" == "grilling" ) ]]; then
+    if [[ "$DEST" == "$ANTIGRAVITY_SKILL_DIR" && ( "$name" == "grill-me" || "$name" == "grilling" ) ]]; then
       continue
     fi
 
