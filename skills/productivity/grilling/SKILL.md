@@ -15,20 +15,20 @@ Format a round like so:
 - **Option A (<name>) (recommended)**: <description>
   **Trade-offs:**
     - Pros
-    - Cons
+    - Cons (and how to offset them)
     - Downstream costs
-  **Why its trade-offs win here.**
+    - **Why its trade-offs win here.**
 
 - **Option B (<name>)**: <description>. 
   **Trade-offs:**
     - Pros
-    - Cons
+    - Cons (and how to offset them)
     - Downstream costs
 
 - **Option C (<name>)**: <description>.
   **Trade-offs:**
     - Pros
-    - Cons
+    - Cons (and how to offset them)
     - Downstream costs
 
 - ... (more options if any)
@@ -40,20 +40,20 @@ Format a round like so:
 - **Option A (<name>) (recommended)**: <description>
   **Trade-offs:**
     - Pros
-    - Cons
+    - Cons (and how to offset them)
     - Downstream costs
-  **Why its trade-offs win here.**
+    - **Why its trade-offs win here.**
 
 - **Option B (<name>)**: <description>. 
   **Trade-offs:**
     - Pros
-    - Cons
+    - Cons (and how to offset them)
     - Downstream costs
 
 - **Option C (<name>)**: <description>.
   **Trade-offs:**
     - Pros
-    - Cons
+    - Cons (and how to offset them)
     - Downstream costs
 
 - ... (more options if any)
