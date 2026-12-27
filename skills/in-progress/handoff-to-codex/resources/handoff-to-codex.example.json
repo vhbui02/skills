@@ -1,0 +1,12 @@
+{
+  "verify_commands": [
+    "npm run build",
+    "npm test"
+  ],
+  "codex": {
+    "model": "gpt-6.3-astra"
+  },
+  "verification": {
+    "browser_checks": []
+  }
+}

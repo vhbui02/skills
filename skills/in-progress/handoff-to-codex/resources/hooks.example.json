@@ -1,0 +1,31 @@
+{
+  "block-codex-dangerous-flags": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|run_workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./skills/handoff-to-codex/scripts/hooks/block_codex_dangerous_flags.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "block-codex-dangerous-flags-pilot": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|run_workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /ABS/PATH/TO/handoff-to-codex/scripts/hooks/block_codex_dangerous_flags.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

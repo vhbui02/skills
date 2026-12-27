@@ -106,9 +106,11 @@ if [ -n "$SKILLS_CSV" ]; then
     exit 1
   fi
 else
+  # Exclude handoff-to-codex from default linking; it is installed as an
+  # Antigravity plugin instead of a loose symlink so it does not shadow the plugin.
   while IFS= read -r -d '' skill_md; do
     srcs+=("${skill_md%/*}")
-  done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -print0)
+  done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -not -path '*/handoff-to-codex/*' -print0)
 fi
 
 for DEST in "${DESTS[@]}"; do
@@ -132,6 +134,12 @@ for DEST in "${DESTS[@]}"; do
     name="${src##*/}"
     # exception: Antigravity provides these skills itself.
     if [[ "$DEST" == "$ANTIGRAVITY_SKILL_DIR" && ( "$name" == "grill-me" || "$name" == "grilling" ) ]]; then
+      continue
+    fi
+
+    # exception: handoff-to-codex is installed as an Antigravity plugin instead
+    # of a loose symlink so it does not shadow the plugin.
+    if [[ "$name" == "handoff-to-codex" ]]; then
       continue
     fi
 

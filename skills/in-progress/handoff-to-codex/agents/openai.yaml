@@ -1,0 +1,5 @@
+interface:
+  display_name: "Handoff to Codex"
+  short_description: "Run governed Codex handoff, verification, and audit in Antigravity"
+policy:
+  allow_implicit_invocation: false

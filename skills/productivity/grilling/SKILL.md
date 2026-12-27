@@ -12,23 +12,23 @@ Format a round like so:
 ```
 **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-- **Option A (<name>) (recommended)**: <description>
+- **Option 1 (<name>) (recommended)**: <description>
   **Trade-offs:**
     - Pros
-    - Cons (and how to offset them)
+    - Cons (including 1-3 prose(s) on how to offset them)
     - Downstream costs
     - **Why its trade-offs win here.**
 
-- **Option B (<name>)**: <description>. 
+- **Option 2 (<name>)**: <description>. 
   **Trade-offs:**
     - Pros
-    - Cons (and how to offset them)
+    - Cons (including 1-3 prose(s) on how to offset them)
     - Downstream costs
 
-- **Option C (<name>)**: <description>.
+- **Option 3 (<name>)**: <description>.
   **Trade-offs:**
     - Pros
-    - Cons (and how to offset them)
+    - Cons (including 1-3 prose(s) on how to offset them)
     - Downstream costs
 
 - ... (more options if any)
@@ -37,23 +37,23 @@ Format a round like so:
 
 **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-- **Option A (<name>) (recommended)**: <description>
+- **Option 1 (<name>) (recommended)**: <description>
   **Trade-offs:**
     - Pros
-    - Cons (and how to offset them)
+    - Cons (including 1-3 prose(s) on how to offset them)
     - Downstream costs
     - **Why its trade-offs win here.**
 
-- **Option B (<name>)**: <description>. 
+- **Option 2 (<name>)**: <description>. 
   **Trade-offs:**
     - Pros
-    - Cons (and how to offset them)
+    - Cons (including 1-3 prose(s) on how to offset them)
     - Downstream costs
 
-- **Option C (<name>)**: <description>.
+- **Option 3 (<name>)**: <description>.
   **Trade-offs:**
     - Pros
-    - Cons (and how to offset them)
+    - Cons (including 1-3 prose(s) on how to offset them)
     - Downstream costs
 
 - ... (more options if any)
