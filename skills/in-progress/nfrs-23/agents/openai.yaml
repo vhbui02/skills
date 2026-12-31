@@ -1,3 +1,6 @@
 interface:
   display_name: "23 NFRs"
   short_description: "Review against 23 Non-Functional Requirements (NFRs)"
+policy:
+  allow_implicit_invocation: false
+

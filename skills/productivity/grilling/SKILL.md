@@ -3,64 +3,43 @@ name: grilling
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it. In Antigravity, execute `ask_question` tool to begin interview.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round. You can ask multiple questions in a round.
 
 Format a round like so:
 
 ```
-**Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+**Q1** - **<Short Plain Name>**
 
-- **Option 1 (<name>) (recommended)**: <description>
+<1-2 sentence ELI5 explanation of the decision and why it matters.>
+
+- **Option 1 (<Name>) (Recommended)** - <1 sentence: what it means in plain English>
   **Trade-offs:**
-    - Pros
-    - Cons (including 1-3 prose(s) on how to offset them)
+    - 1-3 Pro(s)
+    - 1-3 Con(s) (with 1-3 recommeneded offset(s))
     - Downstream costs
-    - **Why its trade-offs win here.**
+    - *Why win:* <1 short line>
 
-- **Option 2 (<name>)**: <description>. 
+- **Option 2 (<Name>)** - <1 sentence: what it means in plain English>
   **Trade-offs:**
-    - Pros
-    - Cons (including 1-3 prose(s) on how to offset them)
+    - 1-3 Pro(s)
+    - 1-3 Con(s) (with 1-3 recommeneded offset(s))
     - Downstream costs
 
-- **Option 3 (<name>)**: <description>.
+- **Option 3 (<Name>)** - <1 sentence: what it means in plain English>
   **Trade-offs:**
-    - Pros
-    - Cons (including 1-3 prose(s) on how to offset them)
+    - 1-3 Pro(s)
+    - 1-3 Con(s) (with 1-3 recommeneded offset(s))
     - Downstream costs
 
 - ... (more options if any)
 
 ---
 
-**Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-
-- **Option 1 (<name>) (recommended)**: <description>
-  **Trade-offs:**
-    - Pros
-    - Cons (including 1-3 prose(s) on how to offset them)
-    - Downstream costs
-    - **Why its trade-offs win here.**
-
-- **Option 2 (<name>)**: <description>. 
-  **Trade-offs:**
-    - Pros
-    - Cons (including 1-3 prose(s) on how to offset them)
-    - Downstream costs
-
-- **Option 3 (<name>)**: <description>.
-  **Trade-offs:**
-    - Pros
-    - Cons (including 1-3 prose(s) on how to offset them)
-    - Downstream costs
-
-- ... (more options if any)
+(more questions if any)
 
 ```
-
-Execute `ask_question` tool (Antigravity). Word each question so "yes" accepts your recommended answer.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 

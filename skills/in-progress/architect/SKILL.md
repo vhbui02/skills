@@ -36,13 +36,13 @@ All three enforce the **Dependency Rule** (business logic at the center, infrast
 **Rule:** Treat as compatible terminology, not binary choices. Never argue over "port" vs. "interface"; enforce dependency direction instead.
 
 ### 1.3 Microservice Extraction Gate (From Modular Monolith)
-**Gate 1 — Concrete Driver Required (At least 1 must be true):**
+**Gate 1: Concrete Driver Required (At least 1 must be true):**
 1. **Asymmetric Scaling:** One module requires ~10x–100x compute of others (verify horizontal monolith scaling is no longer cheaper first).
 2. **Deployment Cadence Mismatch:** One team needs multiple deploys/day while the monolith deploys weekly.
 3. **Technology Diversity:** Module requires a non-.NET runtime/stack.
 4. **Hard Fault Isolation:** Out-of-memory/crash in one module (e.g., notifications) must never crash core paths (e.g., ordering).
 
-**Gate 2 — Readiness Checklist (All 3 mandatory before extraction; otherwise fix monolith first):**
+**Gate 2: Readiness Checklist (All 3 mandatory before extraction; otherwise fix monolith first):**
 1. **Clean Public API:** Consumers depend only on `I{Module}Module` contracts; zero direct internal references.
 2. **Enforced Data Isolation:** Dedicated schema/database; **zero** cross-module foreign keys (verify via `pg_constraint` / system catalog query) and zero cross-schema SQL joins.
 3. **Event-Driven Communication:** Asynchronous integration events via `IIntegrationEvent` (not chatty synchronous calls).
@@ -74,7 +74,7 @@ Adopt DDD **only if** all three hold: (1) business logic complexity has real fai
 | :--- | :--- | :--- |
 | **Core** | Competitive differentiator (e.g., pricing engine, order-matching algorithm). | Highest investment; full Tactical DDD (Rich Domain Model, Aggregates, Value Objects, Domain Events). |
 | **Supporting** | Necessary for business, non-differentiating (e.g., standard inventory tracking). | Moderate investment; simpler models (upgrade to rich model only where specific rule complexity justifies it). |
-| **Generic** | Commodity capability with established solutions (e.g., email, auth—unless auth *is* the product). | Minimal investment; off-the-shelf/SaaS or simple CRUD. |
+| **Generic** | Commodity capability with established solutions (e.g., email, or auth unless auth *is* the product). | Minimal investment; off-the-shelf/SaaS or simple CRUD. |
 
 **Rule:** Always begin with **Strategic DDD** (subdomains, bounded contexts, context maps, ubiquitous language) before **Tactical DDD**. Revisit boundaries whenever code or integration reveals language/ownership friction.
 
@@ -142,7 +142,7 @@ Use for greenfield unfamiliar domains, monolith decomposition, legacy onboarding
   * Cross-cutting interfaces (`IDomainEvent`, `IIntegrationEvent`, `IIntegrationEventHandler<T>`, `IUnitOfWork`).
   * Functional error types (`Result`, `Result<T>`, `Error`).
   * Shared strongly typed IDs crossing module boundaries (`CustomerId`, `ProductId`).
-  * Optionally integration event records (alternative: keep only `IIntegrationEvent` in `SharedKernel` and place event records in each owning module's `*.Contracts` project—pick one convention consistently).
+  * Optionally integration event records (alternative: keep only `IIntegrationEvent` in `SharedKernel` and place event records in each owning module's `*.Contracts` project; pick one convention consistently).
 * **Exclude Strictly:** Module-specific entities/logic (`Order`), infrastructure code (EF Core, HTTP, logging), single-module utilities (`StringExtensions`), API DTOs/ViewModels. **Litmus test:** *If removing a type breaks only one module, remove it.*
 * **Zero External NuGet Dependencies:** `SharedKernel.csproj` references only the .NET BCL. Implementations and DI registration extensions (e.g., `AddSharedKernel()`, `DomainEventDispatcher`) belong in `Common.Infrastructure` / shared infrastructure.
 * **Governance:** Mandatory code review by representatives of all consuming modules; additive backward-compatible evolution (avoid breaking renames/removals); minimal surface area ("when in doubt, don't share").
@@ -158,7 +158,7 @@ Use for greenfield unfamiliar domains, monolith decomposition, legacy onboarding
 Api (Composition Root / Presentation) ──► Application, Infrastructure, Persistence
 Infrastructure / Persistence          ──► Application (transitively Domain)
 Application                           ──► Domain
-Domain                                ──► (Nothing — .NET BCL only)
+Domain                                ──► (Nothing; .NET BCL only)
 ```
 
 * **Flow of Control vs. Source Dependency:** At runtime, control flows *outward* (`Handler` → `IOrderRepository` → `OrderRepository`/EF Core). At compile time, both `Handler` and `OrderRepository` depend *inward* on the `Application`/`Domain`-owned interface via Dependency Inversion, wired at the **Composition Root** (`Api/Program.cs`).
@@ -218,7 +218,7 @@ tests/
   * `Features/{Area}/{VerbNoun}.cs` + `{Area}Module.cs` (endpoints).
   * `Domain/` (shared entities/VOs/primitives).
   * `Data/` (`ApplicationDbContext`, `Configurations/`, `Migrations/`).
-  * `Shared/` (pipeline behaviors, middleware, `ICommand`/`IQuery`, `ResultExtensions` — keep boring; never add business logic).
+  * `Shared/` (pipeline behaviors, middleware, `ICommand`/`IQuery`, `ResultExtensions`; keep boring and never add business logic).
   * `tests/.../Features/{Area}/` mirroring source tree 1:1.
 * **50+ Features:** Group `Features/` by domain area/bounded context (`Ordering/`, `Catalog/`, `Identity/`, `Shipping/`). Split into separate `.csproj` assemblies only when compile-time boundary enforcement or multi-team contention requires evolving into a Modular Monolith.
 * **VSA Hygiene Conventions:** Namespace mirrors folder (`IDE0130`); handlers are `internal`; one route prefix per module; **zero** slice-to-slice `using` references (share via Domain or events).
@@ -277,7 +277,7 @@ Commands always load full aggregates via repositories → execute domain rules �
   2. **Static Extension Classes (`OrderEndpoints.MapOrderEndpoints`)**: Explicit grouping with `app.MapGroup("/api/orders").WithTags("Orders")`; manual calls in `Program.cs`.
   3. **Carter (`ICarterModule`)**: Ready-made convention (`builder.Services.AddCarter(); app.MapCarter();`); thin wrapper over Minimal APIs; great for VSA feature folders (`OrdersModule.cs`).
   4. **FastEndpoints**: Full REPR framework with built-in pipeline/validation; use only if accepting a framework abstraction over ASP.NET Core.
-* **Endpoint Filters (`IEndpointFilter`):** Minimal API equivalent of action filters. Use for HTTP-only cross-cutting concerns. **Rule:** Validate in **either** an Endpoint Filter **or** a Pipeline Behavior—never both.
+* **Endpoint Filters (`IEndpointFilter`):** Minimal API equivalent of action filters. Use for HTTP-only cross-cutting concerns. **Rule:** Validate in **either** an Endpoint Filter **or** a Pipeline Behavior, never both.
 
 ---
 
@@ -306,7 +306,7 @@ Enforce invariants at **construction** and on **every state transition** so inva
 | :--- | :--- | :--- |
 | **Identity & Equality** | Persistent identity (`Id`). Compare by **type + Id** (`GetType() == other.GetType() && Id == other.Id`) so `Order` and `Customer` with identical GUIDs never equal. | No identity; interchangeable. Compare by **all constituent attribute values** (`sealed record` or `GetAtomicValues()`). |
 | **Mutability** | Controlled mutability via domain methods preserving identity. | **Strictly immutable.** Operations return new instances; replace whole reference on parent. |
-| **C# Pitfall** | Default class equality is reference equality; override `Equals`/`GetHashCode`. | Positional records allow `with` expressions to bypass validation—use **get-only properties** (`public DateOnly Start { get; }`) with validated constructor/factory. Records with `List<T>` fields compare lists by reference—implement manual `SequenceEqual` + `HashCode`. |
+| **C# Pitfall** | Default class equality is reference equality; override `Equals`/`GetHashCode`. | Positional records allow `with` expressions to bypass validation, so use **get-only properties** (`public DateOnly Start { get; }`) with a validated constructor/factory. Records with `List<T>` fields compare lists by reference, so implement manual `SequenceEqual` + `HashCode`. |
 
 #### Strongly Typed IDs (`OrderId`, `CustomerId`)
 * **Purpose:** Eliminate Primitive Obsession (swapping `Guid` parameters becomes a compile-time error). Use for multi-ID methods and DDD aggregate ID references; skip for trivial CRUD.
@@ -314,7 +314,7 @@ Enforce invariants at **construction** and on **every state transition** so inva
 * **Empty-Struct Gotcha:** `default(OrderId)` and `new OrderId[1]` produce `Guid.Empty` without invoking constructors. **Mitigations:** Validate `id.Value == Guid.Empty` at API/factory boundaries, or use a `sealed record` class inheriting `TypedId<TSelf>` (heap-allocated, enables inheritance and C# nullable reference warnings).
 * **Required Boundary Wiring:**
   * **EF Core:** `HasConversion(id => id.Value, v => new OrderId(v)).ValueGeneratedNever()` (or globally via `DbContext.ConfigureConventions` using `ValueConverter<OrderId, Guid>`; note `ConfigureConventions` replaces conversions, not `ValueGeneratedNever`).
-  * **JSON:** Custom `JsonConverter<T>` registered via `ConfigureHttpJsonOptions` (Minimal APIs) and/or `AddControllers().AddJsonOptions(...)` (MVC—options are separate).
+  * **JSON:** Custom `JsonConverter<T>` registered via `ConfigureHttpJsonOptions` (Minimal APIs) and/or `AddControllers().AddJsonOptions(...)` (MVC; options are separate).
   * **Routes/Query Strings:** Implement `IParsable<T>` (`Parse` + `TryParse`) for automatic Minimal API and Controller route binding.
   * **Boilerplate Reduction:** Use the `StronglyTypedId` source generator (`Template.Guid`, `"guid-efcore"`) when many IDs exist; start with core aggregates (`OrderId`, `CustomerId`) first.
 
@@ -326,12 +326,12 @@ Enforce invariants at **construction** and on **every state transition** so inva
 1. **Protect Business Invariants Inside Boundaries:** Group *only* the state that must remain immediately consistent in one transaction (e.g., `Order` + `LineItems` so `TotalAmount` always matches items). Compute fallible values *before* mutating state.
 2. **Design Small Aggregates:** Avoid bloated root graphs (`Customer` holding `Orders`, `Addresses`, `Cart`, `Loyalty`) that bloat queries and trigger concurrency conflicts. Ask: *"What is the smallest unit I can lock without breaking invariants?"*
 3. **Reference Other Aggregates by Identity:** Store `CustomerId`, never a direct `Customer` navigation property. Load secondary aggregates explicitly in the Application layer.
-4. **Update Other Aggregates via Eventual Consistency:** Default to **one aggregate per transaction**; emit domain events (persisted via Outbox) to update other aggregates (`OrderCompleted` → `LoyaltyAccount.AddPoints`) with idempotent handlers. *Exception:* If the business cannot tolerate an intermediate state, a multi-aggregate atomic transaction is permissible as a conscious tradeoff—revisit boundaries if this happens frequently.
+4. **Update Other Aggregates via Eventual Consistency:** Default to **one aggregate per transaction**; emit domain events (persisted via Outbox) to update other aggregates (`OrderCompleted` → `LoyaltyAccount.AddPoints`) with idempotent handlers. *Exception:* If the business cannot tolerate an intermediate state, a multi-aggregate atomic transaction is permissible as a conscious tradeoff, though you should revisit boundaries if this happens frequently.
 
 #### Aggregate Root Gatekeeper & Child Entity Protection
 * **External Access Through Root Only:** Commands never load/mutate child entities directly (`_lineItemRepo.GetByIdAsync` is forbidden). One repository per Aggregate Root on the command side (repositories must `Include` children required to enforce invariants; read queries may project children directly).
 * **Child Mutability Lockout:** Give child entities (`LineItem`) `internal` constructors and `internal` mutation methods (`internal void IncreaseQuantity(int amount)` using `checked` arithmetic), plus a `private` parameterless constructor for EF Core. Remember: `internal` restricts callers outside the Domain assembly, so routing through the root remains a design rule inside Domain.
-* **Concurrency Protection:** In-memory guards cannot stop concurrent requests. Configure an EF Core concurrency token (`xmin` in PostgreSQL, `rowversion` in SQL Server) on the aggregate root—and ensure child-only edits bump the root's concurrency token/version.
+* **Concurrency Protection:** In-memory guards cannot stop concurrent requests. Configure an EF Core concurrency token (`xmin` in PostgreSQL, `rowversion` in SQL Server) on the aggregate root, and ensure child-only edits bump the root's concurrency token/version.
 
 #### Collection Encapsulation Rules
 * **Never expose `List<T>` or raw `IReadOnlyList<T> => _list`:** Returning `_lineItems` directly as `IReadOnlyList<T>` allows callers to cast `((List<LineItem>)order.LineItems).Clear()` and bypass invariants.
@@ -371,8 +371,8 @@ Enforce invariants at **construction** and on **every state transition** so inva
 | Factory Type | Placement | Use When | Skip When |
 | :--- | :--- | :--- | :--- |
 | **Static Factory Method** (`Order.Create(...)`) | On Aggregate Root / Value Object | Default for invariant validation, defaults, child creation, raising creation events. | Trivial property assignment with no invariants or events (use plain constructor). |
-| **Aggregate-as-Factory** (`cart.AddItem(...)`, `auction.PlaceBid(...)`) | On owning/controlling Aggregate Root | Creating internal children (`CartItem`) or producing a secondary aggregate governed by parent rules (`Bid`). Note: returning a new aggregate does not persist it—handle multi-aggregate atomicity/concurrency explicitly. | Unrelated aggregate creation. |
-| **Separate Factory Class** (`OrderFactory.CreateAsync(...)`) | **Application Layer** (if async/repo I/O) or **Domain Layer** (if pure domain) | Creation requires async calls, repository lookups (e.g., authoritative catalog prices—never trust client prices), external pricing services, or complex multi-object coordination. Aggregate `Create()` must still enforce final invariants. | Pure synchronous single-aggregate creation. |
+| **Aggregate-as-Factory** (`cart.AddItem(...)`, `auction.PlaceBid(...)`) | On owning/controlling Aggregate Root | Creating internal children (`CartItem`) or producing a secondary aggregate governed by parent rules (`Bid`). Note: returning a new aggregate does not persist it; handle multi-aggregate atomicity/concurrency explicitly. | Unrelated aggregate creation. |
+| **Separate Factory Class** (`OrderFactory.CreateAsync(...)`) | **Application Layer** (if async/repo I/O) or **Domain Layer** (if pure domain) | Creation requires async calls, repository lookups (e.g., authoritative catalog prices; never trust client prices), external pricing services, or complex multi-object coordination. Aggregate `Create()` must still enforce final invariants. | Pure synchronous single-aggregate creation. |
 | **Simple Polymorphic Factory** (`IAccountFactory`) | Domain / Application | Selecting concrete subtypes (`CheckingAccount`, `SavingsAccount`) via enum/type switch. | Single concrete type. |
 
 ---
@@ -390,7 +390,7 @@ Enforce invariants at **construction** and on **every state transition** so inva
 | **3-Question Code-Review Test** | (1) Does it coordinate I/O/transactions? (2) Does it read like plumbing ("load, save, publish")? (3) Do tests verify call orchestration? → **Application.** | (1) Pure decision/policy? (2) Would a domain expert nod when read aloud ("refuse transfer if insufficient funds")? (3) Do tests verify decisions with plain domain objects? → **Domain.** |
 
 * **Fallback Discipline:** Always try placing behavior on an **Entity** or **Value Object** first; use a Domain Service only when logic does not naturally belong to one type. All logic in services = Anemic Domain Model.
-* **Uniqueness & Atomicity Caveat:** Domain services do not provide database atomicity or concurrency isolation. A uniqueness precheck (`IsEmailUniqueAsync`) is advisory—always back it with a **unique database index** on normalized values and handle duplicate-key conflicts on save.
+* **Uniqueness & Atomicity Caveat:** Domain services do not provide database atomicity or concurrency isolation. A uniqueness precheck (`IsEmailUniqueAsync`) is advisory; always back it with a **unique database index** on normalized values and handle duplicate-key conflicts on save.
 * **DI Lifetime:** `Scoped` when depending on scoped repositories; pure stateless services can be `Scoped`, `Transient`, `Singleton`, or instantiated directly.
 
 ---
@@ -438,7 +438,7 @@ Encapsulates reusable query `Expression<Func<T, bool>>` criteria, `Includes`, or
 Keep handlers focused purely on use-case orchestration by wrapping them in open generic cross-cutting wrappers.
 * **MediatR (`IPipelineBehavior<TRequest, TResponse>`) vs. Scrutor Decorators:** Given MediatR's commercial licensing, plain `ICommandHandler<T, R>` / `IQueryHandler<T, R>` interfaces + `Scrutor` (`services.Decorate(...)`) achieve identical results without the MediatR dependency.
 * **Selective Targeting:** Constrain behaviors via marker interfaces (`where TRequest : ICommand<TResponse>`, `ICacheable`, `ITransactional`) so behaviors bypass non-matching requests.
-* **Registration & Execution Order (Outside-In — Order Matters):**
+* **Registration & Execution Order (Outside-In, Order Matters):**
   1. `LoggingBehavior` (outermost: captures total elapsed time including validation/caching/transactions).
   2. `AuthorizationBehavior` (reject unauthorized callers before doing work).
   3. `ValidationBehavior` (must run *before* caching so invalid requests never hit cache and failures never get cached).
@@ -469,7 +469,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
 
 * **Critical Gotchas:**
   1. **JWT `sub` Remapping:** ASP.NET Core remaps `sub` → `ClaimTypes.NameIdentifier` by default. If `options.MapInboundClaims = false`, read `"sub"` directly or `UserId` silently falls back to `Guid.Empty`.
-  2. **Background Job / Consumer `HttpContext == null`:** Outside HTTP, `IHttpContextAccessor.HttpContext` is `null`, causing `Guid.Empty` audit trails. **Fix:** (a) Pass acting `UserId` explicitly in message/job payloads (default—survives serialization), or (b) register a worker-specific `ICurrentUserService` (system account) for scheduled cleanups. Fail loudly instead of returning `Guid.Empty` when a real user is required.
+  2. **Background Job / Consumer `HttpContext == null`:** Outside HTTP, `IHttpContextAccessor.HttpContext` is `null`, causing `Guid.Empty` audit trails. **Fix:** (a) Pass acting `UserId` explicitly in message/job payloads (default; survives serialization), or (b) register a worker-specific `ICurrentUserService` (system account) for scheduled cleanups. Fail loudly instead of returning `Guid.Empty` when a real user is required.
 
 ### 5.4 Logging Strategy Rubric
 * **Layer Boundaries:**
@@ -485,7 +485,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
 
 | Rank | Strategy | Scope & Implementation | Verdict |
 | :--- | :--- | :--- | :--- |
-| **1 (Default — ~90% of cases)** | **Single `IUnitOfWork.SaveChangesAsync` per Use Case** | `AppDbContext : DbContext, IUnitOfWork`. EF Core automatically wraps all tracked changes (plus pre-save interceptor outbox rows) in one DB transaction. **Hard Rule:** Repositories must *never* call `SaveChangesAsync`. | Best default; zero explicit transaction boilerplate. |
+| **1 (Default, ~90% of cases)** | **Single `IUnitOfWork.SaveChangesAsync` per Use Case** | `AppDbContext : DbContext, IUnitOfWork`. EF Core automatically wraps all tracked changes (plus pre-save interceptor outbox rows) in one DB transaction. **Hard Rule:** Repositories must *never* call `SaveChangesAsync`. | Best default; zero explicit transaction boilerplate. |
 | **2 (Multi-Flush / Mixed Writers)** | **Explicit `ITransactionManager`** | Application defines `ExecuteInTransactionAsync(Func<CancellationToken, Task>)`. Infrastructure wraps `BeginTransactionAsync` inside `dbContext.Database.CreateExecutionStrategy()` (for connection resiliency). Wrap *only* the atomic block. | Use for generated IDs needed mid-use-case or mixing EF Core + Dapper/ADO.NET (**Gotcha:** Dapper must explicitly share `dbContext.Database.GetDbConnection()` and `CurrentTransaction.GetDbTransaction()`). |
 | **3 (Blanket Enforcement)** | **Opt-In `TransactionBehavior`** | Constrained via `where TRequest : ITransactionalCommand` (never wrap queries). Lives in Infrastructure if referencing `DbContext` directly, or Application if using `ITransactionManager`. | Use rarely. Holds locks across external network calls and encourages sloppy multi-`SaveChanges` handlers. |
 
@@ -504,15 +504,15 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
 * **Invalidation & Guardrails:**
   * Centralize eviction in **Domain Event Handlers** (`ProductUpdatedDomainEvent` → `RemoveAsync("products:{id}")` + `RemoveByPrefixAsync("catalog:")`) rather than scattering eviction calls across command handlers.
   * **Always set a TTL** even when using explicit invalidation (safety net for missed eviction paths).
-  * **The Flush Test:** If flushing Redis alters any business outcome (beyond latency), caching has leaked into business logic—push it back out.
+  * **The Flush Test:** If flushing Redis alters any business outcome (beyond latency), caching has leaked into business logic; push it back out.
 
 ### 5.7 Background Jobs Rubric
 **Placement Rule:** Business jobs are **entry points** (same ring as HTTP controllers). The job schedules/triggers; business logic lives in an Application-layer command handler (enabling unit testing with `TimeProvider`, reuse from admin endpoints, and full pipeline behaviors). *Boundary exception:* Purely technical infrastructure jobs (e.g., Outbox processor) stay entirely in Infrastructure.
 
 | Option | DI & Scoped Wiring | Use When | Critical Safeguards |
 | :--- | :--- | :--- | :--- |
-| **`BackgroundService` + `PeriodicTimer`** | Singleton lifetime—**must** inject `IServiceScopeFactory` and create a fresh scope per tick to resolve scoped `ISender`/`DbContext` (direct injection throws or leaks one `DbContext` forever). | Simple fixed-interval single-instance polling. | Wrap tick body in `try/catch (Exception ex) when (ex is not OperationCanceledException)`—an unhandled exception kills the job and (since .NET 6 default `BackgroundServiceExceptionBehavior`) **crashes the entire host**. Propagate `stoppingToken`. |
-| **Quartz.NET (`Quartz.Extensions.Hosting`)** | MS DI integration resolves `IJob` from a fresh scope per execution—inject `ISender` directly. | Cron schedules, job persistence, clustered multi-instance environments, overlap protection (`[DisallowConcurrentExecution]`, `WaitForJobsToComplete = true`). | Configure clustering/persistence when running multiple app replicas. |
+| **`BackgroundService` + `PeriodicTimer`** | Singleton lifetime: **must** inject `IServiceScopeFactory` and create a fresh scope per tick to resolve scoped `ISender`/`DbContext` (direct injection throws or leaks one `DbContext` forever). | Simple fixed-interval single-instance polling. | Wrap tick body in `try/catch (Exception ex) when (ex is not OperationCanceledException)`, because an unhandled exception kills the job and (since .NET 6 default `BackgroundServiceExceptionBehavior`) **crashes the entire host**. Propagate `stoppingToken`. |
+| **Quartz.NET (`Quartz.Extensions.Hosting`)** | MS DI integration resolves `IJob` from a fresh scope per execution; inject `ISender` directly. | Cron schedules, job persistence, clustered multi-instance environments, overlap protection (`[DisallowConcurrentExecution]`, `WaitForJobsToComplete = true`). | Configure clustering/persistence when running multiple app replicas. |
 
 ---
 
@@ -531,7 +531,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
 * **EF Core Interceptor Dispatch Timing:**
   * `SavingChangesAsync` (**before** commit): Handler changes tracked by EF Core (including Outbox inserts) commit atomically in the same DB transaction. Non-DB external calls do *not* roll back.
   * `SavedChangesAsync` (**after** commit): Safe only for transaction-independent side effects. **Never write Outbox rows here** (reintroduces the dual-write problem).
-* **In-Process MediatR Gotcha:** `IPublisher.Publish` executes handlers **synchronously in the caller's request scope**—a slow or throwing subscriber blocks/fails the publisher. Code is decoupled, runtime is *not*—add Outbox when runtime decoupling and reliability are needed.
+* **In-Process MediatR Gotcha:** `IPublisher.Publish` executes handlers **synchronously in the caller's request scope**, so a slow or throwing subscriber blocks/fails the publisher. Code is decoupled, runtime is *not*; add Outbox when runtime decoupling and reliability are needed.
 
 ### 6.2 Outbox Pattern & Idempotent Consumers (Inbox)
 * **The Dual-Write Problem:** Writing to DB + publishing to broker lacks a shared transaction (DB succeeds + broker fails = ghost orders; broker succeeds + DB fails = phantom events). Retries lose messages on process crash; 2PC is slow/unsupported by RabbitMQ & Kafka; publish-first is strictly worse.
@@ -540,7 +540,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
   * **Ordering Gotcha:** Single worker ordered by `OccurredOnUtc` preserves order until a message fails and retries later. Stop batch on first failure if strict ordering is required; at scale/broker level use partition keys or per-aggregate sequencing.
   * **Error/DLQ Handling:** Increment `RetryCount`; after max retries (e.g., 3), mark `FailedOnUtc` + `ProcessedOnUtc` for manual dead-letter inspection.
 * **Delivery Guarantee & Idempotency:** Outbox guarantees **at-least-once delivery** (crash after publish, before marking processed = duplicate publish). Consumers **must be idempotent**:
-  * Use `EventId` / `MessageId` in an **Inbox** table or atomic DB unique constraint (`SaveIfAbsentAsync` on source key—never separate existence check + insert under concurrency).
+  * Use `EventId` / `MessageId` in an **Inbox** table or atomic DB unique constraint (`SaveIfAbsentAsync` on source key; never separate existence check + insert under concurrency).
   * Commit Inbox marker + local state change + any outgoing Outbox messages in **one transaction**.
 * **Skip Outbox When:** Fire-and-forget telemetry/analytics where losing events is acceptable, or Change Data Capture (CDC) already tails the DB log.
 
@@ -558,7 +558,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
 
 ### 6.4 Process Manager vs. Saga Pattern
 **Conceptual Distinction (Orthogonal Concerns):**
-* **Saga:** Coordinates a multi-service/module business transaction as local commits + **compensating transactions** (semantic undo, *not* DB rollback—e.g., refunding a captured payment is a new transaction). Can be choreographed or orchestrated.
+* **Saga:** Coordinates a multi-service/module business transaction as local commits + **compensating transactions** (semantic undo, *not* DB rollback; e.g., refunding a captured payment is a new transaction). Can be choreographed or orchestrated.
 * **Process Manager:** Stateful coordinator (persisted state machine) that consumes events, tracks progress, and emits the next command (branching, timeouts, escalation). Does not inherently require compensation.
 * **Overlap:** An **orchestrated saga** commonly uses a **process manager** to drive forward steps and compensations (e.g., MassTransit and Wolverine persisted state machines fulfill both roles). Keep two design questions distinct: (1) *How do we coordinate?* (orchestration vs. choreography) and (2) *How do we recover from partial failure?* (retry, compensate, escalate).
 
@@ -580,7 +580,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
    * Guard every saga handler against unexpected `saga.State` so duplicate events cannot re-trigger completed steps.
    * Make every participant command idempotent using stable operation IDs (prevents double-charging or double-reserving on timeout retries).
    * Add a concurrency token (`xmin` in PostgreSQL, `rowversion` in SQL Server) or per-instance locking to the saga row; on `DbUpdateConcurrencyException`, **reload and re-evaluate** the event rather than blindly resending commands.
-5. **Routing & Tooling:** Ensure every saga integration event has a registered handler (enforce via architecture test—a missing registration permanently stalls the saga). Prefer **MassTransit** state machines (supports persistence, concurrency, timeouts, and in-memory transport inside a monolith) over hand-rolled orchestrators in complex systems.
+5. **Routing & Tooling:** Ensure every saga integration event has a registered handler (enforce via architecture test, since a missing registration permanently stalls the saga). Prefer **MassTransit** state machines (supports persistence, concurrency, timeouts, and in-memory transport inside a monolith) over hand-rolled orchestrators in complex systems.
 
 ---
 
@@ -592,7 +592,7 @@ Keep handlers focused purely on use-case orchestration by wrapping them in open 
 | :--- | :--- | :--- | :--- |
 | **Domain Unit Tests** | Entities, Aggregates, Value Objects, Business Rule Objects, Domain Services | Plain C# objects only; zero mocks, zero DB, zero HTTP. Name tests in Ubiquitous Language so domain experts can validate them. | Verify invariants, state transitions, and pure domain policies. Microseconds. |
 | **Validator Unit Tests** | FluentValidation `AbstractValidator<T>` | Direct instantiation + FluentValidation `TestValidate(...)` helpers. | Verify input rules in isolation. Microseconds. |
-| **Handler / Use Case Unit Tests** | Application Command/Query Handlers | Mock `ICurrentUserService`, `TimeProvider`, repositories (CA) or in-memory `DbContext` (VSA—caveat: does not enforce DB constraints or translate real SQL). | Fast business-flow feedback without HTTP/scheduler overhead. Milliseconds. |
+| **Handler / Use Case Unit Tests** | Application Command/Query Handlers | Mock `ICurrentUserService`, `TimeProvider`, repositories (CA) or in-memory `DbContext` (VSA; caveat: does not enforce DB constraints or translate real SQL). | Fast business-flow feedback without HTTP/scheduler overhead. Milliseconds. |
 | **Vertical Slice / Functional Integration Tests** | Full feature slice (`HTTP → Routing → Validation → Handler → Real DB`) | `WebApplicationFactory<Program>` + **Testcontainers** (e.g., `postgres:16-alpine`) + migrations + **Respawn** (DB reset). Mirror `Features/` folder layout 1:1. | Proves routing, model binding, serialization, validation wiring, and real SQL queries together. High confidence; replaces brittle mock-heavy layered test pyramids. |
 | **Infrastructure Integration Tests** | Repositories, EF Core mappings (private setters, backing fields, value converters, concurrency tokens), Redis, Brokers, Outbox | **Testcontainers** against real PostgreSQL/Redis/RabbitMQ containers. | Proves ORM materialization, SQL translation, unique indexes, and external adapters work. |
 | **Background Job Tests** | Use case handler + thin job shell | Unit test the Application command handler with `TimeProvider`; at most a smoke test on the job shell verifying scope resolution and command dispatch. | Avoids fighting scheduling machinery. |
@@ -613,7 +613,7 @@ Compile-time project references prevent circular dependencies, while architectur
 | **Modular Monolith Boundaries** | `ModuleA.*` has zero dependencies on `ModuleB.Domain`, `ModuleB.Application`, or `ModuleB.Infrastructure` (only `ModuleB.Contracts` and `SharedKernel` permitted). |
 | **Vertical Slice Isolation** | Slice namespaces under `Features.GroupA` have zero dependencies on `Features.GroupB` internals. |
 | **Code & Naming Conventions** | `ICommandHandler` implementations end with `CommandHandler` and are `sealed`; `IQueryHandler` implementations end with `QueryHandler`; repository interfaces live solely in the chosen layer (`Domain` or `Application`); every saga integration event has a registered `IIntegrationEventHandler<T>`. |
-| **Known Blind Spots** | Static assembly analysis cannot catch reflection loading types by string name or raw SQL cross-schema joins—mitigate SQL leaks via per-module database users/permissions. |
+| **Known Blind Spots** | Static assembly analysis cannot catch reflection loading types by string name or raw SQL cross-schema joins; mitigate SQL leaks via per-module database users/permissions. |
 
 ---
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "New Grilling"
+  short_description: "/grilling skill refined according to Kim (2026) paper."
+policy:
+  allow_implicit_invocation: false

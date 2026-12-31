@@ -8,7 +8,6 @@ The plugin won't give you these. Install one directly:
 npx skills@latest add mattpocock/skills --skill=<name>
 ```
 
-- **[handoff-to-codex](./handoff-to-codex/SKILL.md)**: Hand an approved plan to Codex for implementation, verification, and rationale review in Google Antigravity. User-invoked.
 - **[loop-me](./loop-me/SKILL.md)**: Grill yourself into implementable workflow specs over multiple sessions, using the current directory as a stateful workspace. User-invoked.
 - **[writing-beats](./writing-beats/SKILL.md)**: Shape an article as a journey of beats, choose-your-own-adventure style. Pick a starting beat, write only that beat, then pivot to the next, until the article reaches a natural end.
 - **[writing-fragments](./writing-fragments/SKILL.md)**: Grilling session that mines you for fragments (heterogeneous nuggets of writing) and appends them to a single document as raw material for a future article.
@@ -22,3 +21,9 @@ npx skills@latest add mattpocock/skills --skill=<name>
 - **[implement-no-test](./implement-no-test/SKILL.md)**: Implement code step by step without automated tests. The user tests manually.
 - **[review](./review/SKILL.md)**: Zero-shot "kitchen-sink" prompt for code review.
 - **[plain-english](./plain-english/SKILL.md)**: Same as ELI5, but zero-shot the phrase "plain English".
+- **[architect](./architect/SKILL.md)**: Author or review designs against a Software Architecture Decision Rubric. User-invoked.
+- **[ask](./ask/SKILL.md)**: Read-only mode. No file changes or write commands. User-invoked.
+- **[eli5](./eli5/SKILL.md)**: Explain like I'm five. User-invoked.
+- **[new-grilling](./new-grilling/SKILL.md)**: Stress-test a plan, decision, or idea through structured, relentless interrogation before execution. User-invoked.
+- **[proof-read](./proof-read/SKILL.md)**: Proofread posts, articles, or documentation before publication. Checks spelling, grammar, logic, and link validity. User-invoked.
+- **[read-paper](./read-paper/SKILL.md)**: Structured four-question framework for analyzing a research paper and its codebase.

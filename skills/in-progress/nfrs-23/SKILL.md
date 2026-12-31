@@ -1,6 +1,6 @@
 ---
 name: nfrs-23
-description: Score 23 Non-Functional Requirements (NFRs)
+description: Score 23 Non-Functional Requirements (NFRs). Use when the user wants to review code quality of the repository.
 disable-model-invocation: true
 ---
 
