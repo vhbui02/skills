@@ -7,17 +7,16 @@ import ast
 import importlib.util
 import io
 import json
-import py_compile
 import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import tokenize
 from pathlib import Path
 from typing import Any
 
-TEXT_SUFFIXES = frozenset({".md", ".py", ".json", ".yaml", ".yml", ".sh", ".txt"})
+PYTHON_SUFFIXES = frozenset({".py", ".ipy"})
+TEXT_SUFFIXES = PYTHON_SUFFIXES | {".md", ".json", ".yaml", ".yml", ".sh", ".txt"}
 EM_DASH = "\u2014"
 EXTRA_WORKFLOW_FORBIDDEN = frozenset({
     "danger-full-access",
@@ -60,26 +59,16 @@ def check_unit_tests(skill_dir: Path) -> tuple[bool, str]:
 
 
 def check_python_compile(skill_dir: Path) -> tuple[bool, str]:
-    py_files = _iter_files(skill_dir, frozenset({".py"}))
+    py_files = _iter_files(skill_dir, PYTHON_SUFFIXES)
     if not py_files:
         return False, "No Python files found."
-    workflow_path = (skill_dir / "scripts/handoff_workflow.py").resolve()
     errors: list[str] = []
-    with tempfile.TemporaryDirectory() as tmp:
-        for index, path in enumerate(py_files):
-            resolved = path.resolve()
-            if resolved == workflow_path:
-                try:
-                    source = resolved.read_text(encoding="utf-8")
-                    compile(source, str(resolved), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-                except SyntaxError as exc:
-                    errors.append(f"{path.relative_to(skill_dir)}: {exc}")
-            else:
-                try:
-                    cfile = str(Path(tmp) / f"compiled_{index}.pyc")
-                    py_compile.compile(str(resolved), cfile=cfile, doraise=True)
-                except py_compile.PyCompileError as exc:
-                    errors.append(f"{path.relative_to(skill_dir)}: {exc}")
+    for path in py_files:
+        flags = ast.PyCF_ALLOW_TOP_LEVEL_AWAIT if path.suffix == ".ipy" else 0
+        try:
+            compile(path.read_bytes(), str(path), "exec", flags=flags, dont_inherit=True)
+        except SyntaxError as exc:
+            errors.append(f"{path.relative_to(skill_dir)}: {exc}")
     if errors:
         return False, "; ".join(errors)
     return True, f"Compiled {len(py_files)} Python file(s) cleanly."
@@ -143,7 +132,7 @@ def check_em_dash_and_ascii_comments(skill_dir: Path) -> tuple[bool, str]:
         text = path.read_text(encoding="utf-8")
         if EM_DASH in text:
             errors.append(f"Em-dash found in {path.relative_to(skill_dir)}")
-        if path.suffix.lower() == ".py":
+        if path.suffix.lower() in PYTHON_SUFFIXES:
             try:
                 for token in tokenize.generate_tokens(io.StringIO(text).readline):
                     if token.type == tokenize.COMMENT and any(ord(ch) >= 128 for ch in token.string):
@@ -158,10 +147,7 @@ def check_em_dash_and_ascii_comments(skill_dir: Path) -> tuple[bool, str]:
 
 
 def check_workflow_forbidden_literals(skill_dir: Path) -> tuple[bool, str]:
-    workflow_path = skill_dir / "scripts/handoff_workflow.py"
     core_path = skill_dir / "scripts/handoff_core.py"
-    if not workflow_path.is_file():
-        return False, "Missing scripts/handoff_workflow.py"
     forbidden = set(EXTRA_WORKFLOW_FORBIDDEN)
     if core_path.is_file():
         spec = importlib.util.spec_from_file_location("_validate_core", core_path)
@@ -170,11 +156,15 @@ def check_workflow_forbidden_literals(skill_dir: Path) -> tuple[bool, str]:
             sys.dont_write_bytecode = True
             spec.loader.exec_module(module)
             forbidden.update(getattr(module, "FORBIDDEN_FLAGS", ()))
-    source = workflow_path.read_text(encoding="utf-8")
-    hits = sorted(literal for literal in forbidden if literal in source)
-    if hits:
-        return False, "Forbidden Codex literals found in handoff_workflow.py: " + ", ".join(hits)
-    return True, "Zero forbidden Codex flag literals in handoff_workflow.py."
+    for name in ("handoff_workflow.py", "handoff_workflow.ipy"):
+        workflow_path = skill_dir / "scripts" / name
+        if not workflow_path.is_file():
+            return False, f"Missing scripts/{name}"
+        source = workflow_path.read_text(encoding="utf-8")
+        hits = sorted(literal for literal in forbidden if literal in source)
+        if hits:
+            return False, f"Forbidden Codex literals found in {name}: " + ", ".join(hits)
+    return True, "Zero forbidden Codex flag literals in the workflow."
 
 
 def check_plugin_dir(plugin_dir: Path) -> tuple[bool, str]:

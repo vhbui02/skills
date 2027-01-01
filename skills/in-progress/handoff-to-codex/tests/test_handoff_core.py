@@ -19,6 +19,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / "scripts/handoff_workflow.py"
+LAUNCHER = WORKFLOW.with_suffix(".ipy")
 SPEC = importlib.util.spec_from_file_location("handoff_core", ROOT / "scripts/handoff_core.py")
 assert SPEC is not None and SPEC.loader is not None
 core: Any = importlib.util.module_from_spec(SPEC)
@@ -62,7 +63,14 @@ STREAM = "\n".join(
 )
 
 
-class Fixture(unittest.TestCase):
+class Fixture(unittest.IsolatedAsyncioTestCase):
+    def __init__(self, methodName: str = "runTest") -> None:
+        super().__init__(methodName)
+        self.repo: Path
+        self.artifact: Path
+        self.config: Path
+        self.plan: Path
+
     def setUp(self) -> None:
         super().setUp()
         folder = tempfile.TemporaryDirectory()
@@ -312,6 +320,7 @@ class ConfigTests(Fixture):
         rollout = day_dir / f"rollout-2026-12-27T15-00-00-{SESSION}.jsonl"
         turn1_lines = [
             "not valid json",
+            json.dumps({"type": "event_msg", "payload": None}),
             json.dumps({"type": "event_msg", "payload": {"type": "token_count", "info": None}}),
             json.dumps({
                 "type": "event_msg",
@@ -484,7 +493,7 @@ class ConfigTests(Fixture):
             self.assertNotIn(key, json.dumps(SCHEMA))
 
 
-class ProcessTests(Fixture, unittest.IsolatedAsyncioTestCase):
+class ProcessTests(Fixture):
     async def exercise_group(self, cancel):
         marker = self.repo / "ready"
         child = (
@@ -560,7 +569,13 @@ class ProcessTests(Fixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual((proc.stdout, proc.returncode), ("ok", 7))
 
 
-class RepositoryTests(Fixture, unittest.IsolatedAsyncioTestCase):
+class RepositoryTests(Fixture):
+    def __init__(self, methodName: str = "runTest") -> None:
+        super().__init__(methodName)
+        self.launch: AsyncMock
+        self.agent: AsyncMock
+        self.prompts: list[tuple[list[str], str]]
+
     def setUp(self):
         super().setUp()
         self.git("init", "-q")
@@ -629,7 +644,7 @@ class RepositoryTests(Fixture, unittest.IsolatedAsyncioTestCase):
 
         self.launch = AsyncMock(side_effect=budget)
         self.agent = AsyncMock(side_effect=reviewer)
-        self.prompts: list[tuple[list[str], str]] = []
+        self.prompts = []
         output = Mock()
         codex_home = self.repo.parent / "codex_home"
         rollout_iter = iter(rollout_tokens or ())
@@ -697,7 +712,7 @@ class RepositoryTests(Fixture, unittest.IsolatedAsyncioTestCase):
             setattr(spec.loader, "exec_module", inject)
             return loaded
 
-        code = compile(WORKFLOW.read_text(), str(WORKFLOW), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        code = compile(LAUNCHER.read_text(), str(LAUNCHER), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
         with (
             patch("importlib.util.module_from_spec", side_effect=module),
             patch.object(Path, "cwd", return_value=self.repo),

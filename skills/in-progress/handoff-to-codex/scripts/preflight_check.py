@@ -177,7 +177,7 @@ def run_preflight(
         return {"status": "config_error", "error": f"Git preflight failed: {git_error}"}
 
     workflow_call: dict[str, Any] = {
-        "ScriptPath": str(resolved_skill / "scripts/handoff_workflow.py"),
+        "ScriptPath": str(resolved_skill / "scripts/handoff_workflow.ipy"),
         "Args": {
             "skill_dir": str(resolved_skill),
             "plan_path": str(plan_path),

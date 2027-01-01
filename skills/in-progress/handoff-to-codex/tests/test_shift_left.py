@@ -20,6 +20,12 @@ VALIDATE = ROOT / "scripts/validate_skill.py"
 
 
 class PreflightCheckTests(unittest.TestCase):
+    def __init__(self, methodName: str = "runTest") -> None:
+        super().__init__(methodName)
+        self.base: Path
+        self.repo: Path
+        self.artifact: Path
+
     def setUp(self) -> None:
         super().setUp()
         folder = tempfile.TemporaryDirectory()
@@ -149,7 +155,7 @@ class PreflightCheckTests(unittest.TestCase):
         self.assertIsInstance(workflow_call, dict)
         assert isinstance(workflow_call, dict)
         self.assertEqual(set(workflow_call), {"ScriptPath", "Args", "Description"})
-        self.assertEqual(workflow_call["ScriptPath"], str((ROOT / "scripts/handoff_workflow.py").resolve()))
+        self.assertEqual(workflow_call["ScriptPath"], str((ROOT / "scripts/handoff_workflow.ipy").resolve()))
         args = workflow_call["Args"]
         self.assertEqual(
             args,
@@ -169,7 +175,9 @@ class PreflightCheckTests(unittest.TestCase):
         dirty = self.run_cli("--model", "gpt-6.2-sol")
         self.assertEqual(dirty["status"], "ready")
         self.assertTrue(dirty["dirty"])
-        self.assertIn("wip.txt", dirty["dirty_files"])
+        dirty_files = dirty["dirty_files"]
+        assert isinstance(dirty_files, list)
+        self.assertIn("wip.txt", dirty_files)
         self.assertEqual(dirty["codex_model"], "gpt-6.2-sol")
         assert isinstance(dirty["workflow_call"], dict)
         self.assertEqual(dirty["workflow_call"]["Args"]["codex_model"], "gpt-6.2-sol")
@@ -257,7 +265,11 @@ class ValidateSkillTests(unittest.TestCase):
             encoding="utf-8",
         )
         (skill / "scripts/handoff_workflow.py").write_text(
-            "async def main():\n    return 1\n\nprint(await main())\n",
+            "async def main():\n    return 1\n",
+            encoding="utf-8",
+        )
+        (skill / "scripts/handoff_workflow.ipy").write_text(
+            "print(await main())\n",
             encoding="utf-8",
         )
         (skill / "tests/test_smoke.py").write_text(
@@ -283,6 +295,16 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("[PASS] em_dash_and_ascii_comments", proc.stdout)
         self.assertIn("[PASS] workflow_forbidden_literals", proc.stdout)
 
+    def test_only_launcher_allows_top_level_await(self) -> None:
+        skill = self.make_fixture_skill()
+        (skill / "scripts/handoff_workflow.py").write_text("await main()\n", encoding="utf-8")
+        (skill / "scripts/handoff_workflow.ipy").write_text("await (\n", encoding="utf-8")
+        proc = self.run_validator(skill)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("[FAIL] python_compile", proc.stdout)
+        self.assertIn("scripts/handoff_workflow.py:", proc.stdout)
+        self.assertIn("scripts/handoff_workflow.ipy:", proc.stdout)
+
     def test_catches_bad_json_and_em_dash_and_non_ascii_comment(self) -> None:
         skill = self.make_fixture_skill()
         (skill / "resources/bad.json").write_text("{broken", encoding="utf-8")
@@ -301,7 +323,7 @@ class ValidateSkillTests(unittest.TestCase):
     def test_catches_forbidden_workflow_literal_and_invocation_mismatch(self) -> None:
         skill = self.make_fixture_skill()
         (skill / "scripts/handoff_workflow.py").write_text(
-            'FLAG = "--yolo"\nprint(await main())\n',
+            'FLAG = "--yolo"\n',
             encoding="utf-8",
         )
         (skill / "agents/openai.yaml").write_text(

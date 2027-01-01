@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK = ROOT / "scripts/hooks/block_codex_dangerous_flags.py"
-WORKFLOW = ROOT / "scripts/handoff_workflow.py"
+WORKFLOW = ROOT / "scripts/handoff_workflow.ipy"
 
 
 class HookTests(unittest.TestCase):
@@ -126,6 +126,16 @@ class HookTests(unittest.TestCase):
             path = Path(folder) / "handoff_workflow.py"
             path.write_text('subprocess.run(["codex", "--yolo"])')
             self.check("deny", ScriptPath=str(path))
+
+    def test_launcher_checks_workflow_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            scripts = Path(folder) / "scripts"
+            scripts.mkdir()
+            launcher = scripts / WORKFLOW.name
+            launcher.write_text(WORKFLOW.read_text())
+            launcher.with_suffix(".py").write_text('subprocess.run(["codex", "--yolo"])')
+            self.check("deny", ScriptPath=str(launcher), Args={"skill_dir": folder})
+            self.check("ask", ScriptPath=str(launcher), Args={"skill_dir": str(ROOT)})
 
     def test_bad_input(self):
         for payload in ("not json", "{}", "null"):

@@ -93,6 +93,7 @@ def inspect_call(payload):
         return any(forbidden(codex_arguments(argv)) for argv in segments(args["CommandLine"]))
     if call["name"] != "run_workflow":
         raise ValueError("Unexpected hook matcher")
+    values = args.get("Args", {})
     parts = [args.get("Script", "")]
     if args.get("ScriptPath"):
         path = Path(args["ScriptPath"]).expanduser()
@@ -101,10 +102,14 @@ def inspect_call(payload):
         if not path.is_file():
             raise ValueError("Unreadable workflow")
         parts.append(path.read_text(encoding="utf-8"))
+        if path.name == "handoff_workflow.ipy" and values.get("skill_dir"):
+            workflow = Path(values["skill_dir"]) / "scripts/handoff_workflow.py"
+            if workflow.resolve() != path.with_suffix(".py").resolve():
+                raise ValueError("Workflow and launcher must share a skill directory")
+            parts.append(workflow.read_text(encoding="utf-8"))
     if not args.get("Script") and not args.get("ScriptPath"):
         raise ValueError("Missing workflow")
     source = "\n".join(parts)
-    values = args.get("Args", {})
     if "codex" in source.lower():
         normalized = re.sub(r"""[\\'"]""", "", source)
         tokens = re.split(r"[\s,;:()\[\]{}|&]+|=(?=-)", normalized)

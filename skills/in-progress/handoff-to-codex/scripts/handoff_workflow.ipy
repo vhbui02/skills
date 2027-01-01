@@ -1,0 +1,14 @@
+import json
+import runpy
+from pathlib import Path
+
+root = Path(args["skill_dir"]).resolve()
+path = (root / "scripts/handoff_workflow.py").resolve()
+if root not in path.parents or not path.is_file():
+    raise ValueError("Provide a skill_dir containing scripts/handoff_workflow.py.")
+workflow = runpy.run_path(str(path))
+runtime = workflow["Runtime"](BudgetExceeded, phase, log, agent, trajectory, tokens_used, with_budget)
+
+# Antigravity run_workflow runs inside an already-running event loop compiled with
+# ast.PyCF_ALLOW_TOP_LEVEL_AWAIT and does not await trailing coroutines or tasks.
+print(json.dumps(await workflow["main"](args, Path.cwd(), runtime)))

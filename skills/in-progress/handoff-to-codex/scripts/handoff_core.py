@@ -533,7 +533,9 @@ def read_rollout_context_metrics(
                 if not isinstance(obj, dict):
                     continue
                 top = obj.get("type")
-                payload = obj.get("payload") if isinstance(obj.get("payload"), dict) else {}
+                payload = obj.get("payload")
+                if not isinstance(payload, dict):
+                    payload = {}
                 ptype = payload.get("type")
                 if top == "compacted" or (top == "event_msg" and ptype == "context_compacted"):
                     compacted += 1
@@ -618,6 +620,9 @@ def evaluate_codex_warnings(
 
 
 def format_report_markdown(report: Mapping[str, Any]) -> str:
+    def items(value: object) -> Sequence[object]:
+        return value if isinstance(value, (list, tuple)) else ()
+
     lines: list[str] = []
     warnings = list(report.get("codex_warnings") or [])
     if warnings:
@@ -673,9 +678,9 @@ def format_report_markdown(report: Mapping[str, Any]) -> str:
         if summary:
             status_suffix = f" (`{status}`)" if status and status != "completed" else ""
             lines.append(f"- **Codex summary{status_suffix}:** {summary}")
-        for q in codex.get("blocking_questions") or []:
+        for q in items(codex.get("blocking_questions")):
             lines.append(f"  - Blocking question: {q}")
-        for d in codex.get("sandbox_denials") or []:
+        for d in items(codex.get("sandbox_denials")):
             lines.append(f"  - Sandbox denial: {d}")
 
     audit = report.get("audit")
@@ -683,13 +688,13 @@ def format_report_markdown(report: Mapping[str, Any]) -> str:
         verdict = audit.get("verdict") or outcome
         audit_summary = audit.get("summary") or ""
         lines.append(f"- **Rationale audit (`{verdict}`):** {audit_summary}")
-        for esc in audit.get("escalations") or []:
+        for esc in items(audit.get("escalations")):
             if isinstance(esc, Mapping):
                 cat = esc.get("category") or "escalation"
                 conflict = esc.get("conflict") or ""
                 diff_ref = esc.get("diff_ref") or ""
                 plan_ref = esc.get("plan_or_rationale_ref") or ""
-                opts = ", ".join(str(o) for o in (esc.get("options") or []))
+                opts = ", ".join(str(o) for o in items(esc.get("options")))
                 lines.append(
                     f"  - Escalation (`{cat}`): {conflict} [diff: {diff_ref}; plan: {plan_ref}; options: {opts}]"
                 )
@@ -723,7 +728,7 @@ def format_report_markdown(report: Mapping[str, Any]) -> str:
         lines.append(f"- Note: {note}")
 
     preflight_info = report.get("preflight")
-    preflight_warnings = list(preflight_info.get("warnings") or []) if isinstance(preflight_info, Mapping) else []
+    preflight_warnings = items(preflight_info.get("warnings")) if isinstance(preflight_info, Mapping) else ()
     if preflight_warnings:
         lines.append("- **Preflight warnings:** " + "; ".join(str(w) for w in preflight_warnings))
     else:
@@ -741,8 +746,8 @@ def format_report_markdown(report: Mapping[str, Any]) -> str:
 
     disc = report.get("file_discrepancy")
     if isinstance(disc, Mapping):
-        unreported = list(disc.get("unreported") or [])
-        absent = list(disc.get("absent") or [])
+        unreported = items(disc.get("unreported"))
+        absent = items(disc.get("absent"))
         if unreported or absent:
             unrep_txt = ", ".join(f"`{p}`" for p in unreported) if unreported else "none"
             abs_txt = ", ".join(f"`{p}`" for p in absent) if absent else "none"
@@ -777,7 +782,7 @@ def format_report_markdown(report: Mapping[str, Any]) -> str:
     lines.append("### Commands (--approve-for-me)")
     cmd_count = report.get("command_count")
     lines.append(f"- Total executed: {cmd_count if cmd_count is not None else 0}")
-    flagged = list(audit.get("flagged_codex_commands") or []) if isinstance(audit, Mapping) else []
+    flagged = items(audit.get("flagged_codex_commands")) if isinstance(audit, Mapping) else ()
     for entry in flagged:
         if isinstance(entry, Mapping):
             lines.append(f"- Notable: `{entry.get('command', '')}` - {entry.get('reason', '')}")
@@ -790,7 +795,7 @@ def format_report_markdown(report: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append("### Assumptions")
     assumptions = list(report.get("assumptions") or [])
-    assumptions_audit = list(audit.get("assumptions_audit") or []) if isinstance(audit, Mapping) else []
+    assumptions_audit = items(audit.get("assumptions_audit")) if isinstance(audit, Mapping) else ()
     if assumptions or assumptions_audit:
         for item in assumptions:
             lines.append(f"- {item}")
